@@ -6,7 +6,7 @@ app.use(helmet({contentSecurityPolicy:false}));
 app.use(rate({windowMs:60000,limit:120}));
 app.use(express.json({limit:'50kb'}));
 const publicDir=path.join(__dirname,'public');
-app.get('/auth-config',(_,s)=>s.json({url:supabaseUrl(),anonKey:String(process.env.SUPABASE_ANON_KEY||'').trim()}));
+app.get('/auth-config',(_,s)=>{s.set('Cache-Control','no-store');s.json({url:supabaseUrl(),anonKey:String(process.env.SUPABASE_ANON_KEY||'').trim()})});
 app.get('/',(_,s)=>s.redirect('/dashboard'));
 app.get('/dashboard',(_,s)=>s.sendFile(path.join(publicDir,'index.html')));
 for(const route of ['login','register','forgot-password','reset-password'])app.get('/'+route,(_,s)=>s.sendFile(path.join(publicDir,route+'.html')));
