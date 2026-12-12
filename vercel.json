@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/auth-config", "destination": "/api/index.js" },
+    { "source": "/(dashboard|login|register|forgot-password|reset-password)", "destination": "/api/index.js" },
+    { "source": "/", "destination": "/api/index.js" }
+  ]
+}
