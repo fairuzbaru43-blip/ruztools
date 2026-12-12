@@ -1,0 +1,5 @@
+PORT=3000
+APP_PASSWORD=zMIk05nhaH3NXc2Z
+# PostgreSQL Supabase
+DATABASE_URL="postgresql://postgres.zguttemrvwtedatevehu:zMIk05nhaH3NXc2Z@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres"
+DATABASE_SSL=true

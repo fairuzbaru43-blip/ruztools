@@ -1,0 +1,46 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RuzTools</title><link rel="stylesheet" href="css/style.css"></head><body><main>
+<header><h1>RuzTools</h1><p>Kelola bot WhatsApp, buat stiker dari teks atau media, dan kirim audio ke Saluran.</p></header>
+
+<section class="card"><h2>1. NOMOR BOT</h2>
+<div class="row"><input id="botNum" inputmode="numeric" placeholder="628123456789" aria-label="Nomor bot"><button class="btn dark" id="saveNum">Simpan</button></div>
+<p class="hint">Format internasional tanpa + atau spasi. Nomor ini menjadi identitas sesi bot.</p></section>
+
+<section class="card"><h2>2. HUBUNGKAN</h2>
+<div class="row"><span id="badge" class="badge">Memeriksa…</span><button class="btn" id="chk">Cek Status</button><button class="btn" id="pair">Minta Kode Pairing</button></div>
+<p class="hint">Masukkan kode di WhatsApp: Perangkat tertaut &gt; Tautkan dengan nomor telepon.</p>
+<pre id="resp" class="resp">Belum ada respons.</pre></section>
+
+<section class="card"><h2 id="sendTitle">3. KIRIM STIKER TEKS</h2>
+<div class="tabs" role="tablist"><button class="tab on" data-t="text">Teks</button><button class="tab" data-t="media">Media</button><button class="tab" data-t="channel">Saluran</button></div>
+<label class="lbl" id="toWrap">Nomor tujuan<input id="to" inputmode="numeric" placeholder="628xxxxxxxxxx"></label>
+
+<div class="pane" id="p-text"><div class="grid">
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="ctl"><textarea id="txt" rows="3" placeholder="halo nexa">halo nexa</textarea>
+<label>Font<select id="font"><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Impact</option><option>Comic Sans MS</option></select></label>
+<label>Ukuran maks <input type="range" id="size" min="24" max="200" value="120"></label>
+<div class="row2"><label>Teks <input type="color" id="fg" value="#111111"></label><label>Latar <input type="color" id="bg" value="#ffffff"></label><label class="chk"><input type="checkbox" id="tr" checked> Transparan</label></div>
+<label>Rata <select id="al"><option value="center">Tengah</option><option value="left">Kiri</option><option value="right">Kanan</option></select></label>
+<div class="btns"><button class="btn" id="rst">Reset</button><button class="btn" id="prv">Preview</button><button class="btn coral" id="sendT">Kirim ke WhatsApp</button></div></div></div></div>
+
+<div class="pane" id="p-media" hidden>
+<div id="drop" class="drop" tabindex="0"><b>Seret &amp; lepas di sini, atau pilih file</b><small>PNG, JPG, WEBP, GIF, MP4, WEBM · maks 20 MB</small><input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.gif,.mp4,.webm" hidden></div>
+<div id="mprev" hidden><div class="grid"><canvas id="mcv" width="512" height="512"></canvas><video id="vid" controls muted playsinline hidden></video>
+<div class="ctl" id="edit" hidden><label>Zoom <input type="range" id="zm" min="50" max="300" value="100"></label><label>Geser X <input type="range" id="px" min="-100" max="100" value="0"></label><label>Geser Y <input type="range" id="py" min="-100" max="100" value="0"></label></div>
+<div class="ctl" id="vedit" hidden><label>Mulai dari detik <input type="number" id="st" min="0" value="0"></label><small>Durasi dipotong maks. 10 detik.</small></div></div>
+<div class="btns"><button class="btn" id="del">Hapus</button><button class="btn" id="edb">Edit</button><button class="btn coral" id="sendM">Kirim</button></div>
+<progress id="prog" max="100" value="0" hidden></progress></div></div>
+
+<div class="pane" id="p-channel" hidden>
+<div class="row"><input id="link" placeholder="https://whatsapp.com/channel/…"><button class="btn" id="paste">Tempel</button></div>
+<div id="adrop" class="drop" tabindex="0"><b>Pilih audio</b><small>MP3, M4A, OGG, WAV · maks 15 MB</small><input type="file" id="afile" accept=".mp3,.m4a,.ogg,.wav" hidden></div>
+<div id="aprev" hidden><audio id="aud" controls></audio><button class="btn" id="adel">Hapus</button></div>
+<label class="chk"><input type="checkbox" id="vn"> Kirim sebagai voice note</label>
+<button class="btn coral" id="sendC">Kirim ke Saluran</button></div>
+</section>
+
+<section class="card"><div class="row between"><h2>RIWAYAT KIRIM</h2><div class="row"><select id="flt"><option value="">Semua</option><option value="text">Teks</option><option value="media">Media</option><option value="channel">Saluran</option></select><button class="btn" id="clr">Hapus semua</button></div></div>
+<ul id="hist" class="hist"></ul></section></main>
+<dialog id="dlg"><p id="dmsg"></p><div class="btns"><button class="btn" value="no">Batal</button><button class="btn dark" value="yes">Ya</button></div></dialog>
+<div id="toasts" aria-live="polite"></div><script src="js/app.js"></script></body></html>

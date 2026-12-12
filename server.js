@@ -1,0 +1,14 @@
+require('dotenv').config();
+const express=require('express'),helmet=require('helmet'),rate=require('express-rate-limit'),path=require('path'),crypto=require('crypto');
+const app=express();
+app.use(helmet({contentSecurityPolicy:false}));
+app.use(rate({windowMs:60000,limit:120}));
+const pw=process.env.APP_PASSWORD;
+if(pw)app.use((q,s,n)=>{const p=Buffer.from((q.headers.authorization||'').slice(6),'base64').toString().split(':').slice(1).join(':');
+ const a=crypto.createHash('sha256').update(p).digest(),b=crypto.createHash('sha256').update(pw).digest();
+ if(crypto.timingSafeEqual(a,b))return n();s.set('WWW-Authenticate','Basic realm="RuzTools"').status(401).end();});
+app.use(express.json({limit:'50kb'}));
+app.use(express.static(path.join(__dirname,'public')));
+app.use('/api',require('./src/routes'));
+app.use((e,q,s,n)=>s.status(e.code==='LIMIT_FILE_SIZE'?413:e.status||400).json({error:e.code==='LIMIT_FILE_SIZE'?'File melebihi batas ukuran':e.message}));
+app.listen(process.env.PORT||3000,'127.0.0.1',()=>console.log('RuzTools: http://localhost:'+(process.env.PORT||3000)));
