@@ -11,6 +11,13 @@ let state='disconnected',info='Belum terhubung. Simpan nomor bot lalu minta kode
 const baileys=()=>baileysPromise||(baileysPromise=import('@whiskeysockets/baileys'));
 const httpError=(message,status)=>Object.assign(new Error(message),{status});
 const snapshot=()=>({state,info});
+function withTimeout(promise,ms,message){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(httpError(message,504)),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
 
 async function connect(){
  if(startPromise)return startPromise;
@@ -65,13 +72,15 @@ exports.status=async()=>{
  return snapshot();
 };
 exports.resolveAuthDir=resolveAuthDir;
+exports.withTimeout=withTimeout;
 
 exports.pairing=async number=>{
  if(!/^[1-9]\d{7,14}$/.test(String(number||'')))throw httpError('Nomor bot tidak valid. Gunakan format internasional tanpa + atau spasi.',400);
  const client=await connect();
  if(registered)throw httpError('Sesi WhatsApp sudah terdaftar. Keluarkan perangkat tertaut dan hapus folder data/wa-auth untuk memasangkan ulang.',409);
  try{
-  const code=await client.requestPairingCode(String(number));
+  await withTimeout(client.waitForSocketOpen(),15000,'Koneksi ke WhatsApp belum terbuka. Coba minta kode lagi.');
+  const code=await withTimeout(client.requestPairingCode(String(number)),20000,'WhatsApp tidak merespons permintaan kode pairing. Coba lagi.');
   await saveAuth();
   state='connecting';info='Masukkan kode pairing di WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon.';
   return{code};

@@ -1,12 +1,12 @@
 const $=i=>document.getElementById(i);
 const toast=(m,e)=>{const d=document.createElement('div');d.className='toast'+(e?' err':'');d.textContent=m;$('toasts').append(d);setTimeout(()=>d.remove(),4000)};
 const confirmBox=m=>new Promise(ok=>{$('dmsg').textContent=m;const d=$('dlg');d.showModal();d.onclose=()=>ok(d.returnValue==='yes');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.returnValue=b.value;d.close()})});
-function req(method,url,body,prog){return new Promise(async(ok,no)=>{const x=new XMLHttpRequest();x.open(method,url);
+function req(method,url,body,prog,timeoutMs=0){return new Promise(async(ok,no)=>{const x=new XMLHttpRequest();x.open(method,url);x.timeout=timeoutMs;
  let session=null;try{session=await window.getRuztoolsSession()}catch{}if(session?.access_token)x.setRequestHeader('Authorization','Bearer '+session.access_token);
  if(body&&!(body instanceof FormData)){x.setRequestHeader('Content-Type','application/json');body=JSON.stringify(body)}
  if(prog)x.upload.onprogress=e=>e.lengthComputable&&prog(e.loaded/e.total*100);
  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}if(x.status===401){localStorage.removeItem('ruztools.supabase.session');location.replace('/login');return no(new Error(j.error||'Sesi berakhir'))}x.status<300?ok(j):no(new Error(j.error||'Error '+x.status))};
- x.onerror=()=>no(new Error('Server tidak terjangkau'));x.send(body)})}
+ x.onerror=()=>no(new Error('Server tidak terjangkau'));x.ontimeout=()=>no(new Error('Permintaan melewati batas waktu. Coba lagi.'));x.send(body)})}
 const busy=async(b,f)=>{b.disabled=true;try{return await f()}catch(e){toast(e.message,1)}finally{b.disabled=false}};
 const clean=s=>s.replace(/\D/g,'');
 const defaultWatermark={enabled:false,fontSize:22,fontFamily:'Arial',color:'#ffffff',opacity:75,bold:false,position:'bottom-right',x:50,y:50};
@@ -107,7 +107,16 @@ async function check(){const b=$('badge');b.className='badge connecting';b.textC
  try{const j=await req('GET','/api/status');b.className='badge '+j.state;b.textContent=T[j.state];$('resp').textContent=j.info||''}
  catch(e){b.className='badge disconnected';b.textContent=T.disconnected;$('resp').textContent=e.message}}
 $('chk').onclick=check;check();setInterval(check,30000);
-$('pair').onclick=e=>busy(e.target,async()=>{const j=await req('POST','/api/pairing');$('resp').textContent=`Kode pairing: ${j.code}\nDi WhatsApp, buka Perangkat tertaut > Tautkan dengan nomor telepon.`});
+$('pair').onclick=e=>{
+ const button=e.target,original=button.textContent;
+ return busy(button,async()=>{
+  button.textContent='Menghubungkan…';$('resp').textContent='Menghubungkan ke WhatsApp Web…';
+  try{
+   const j=await req('POST','/api/pairing',null,null,40000);
+   $('resp').textContent=`Kode pairing: ${j.code}\nDi WhatsApp, buka Perangkat tertaut > Tautkan dengan nomor telepon.`;
+  }catch(error){$('resp').textContent=error.message;throw error}
+ }).finally(()=>{button.textContent=original});
+};
 // tab
 const titles={text:'3. KIRIM STIKER TEKS',media:'3. KIRIM STIKER MEDIA',channel:'3. KIRIM KE SALURAN'};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
