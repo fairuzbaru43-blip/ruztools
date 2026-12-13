@@ -84,7 +84,11 @@ exports.pairing=async number=>{
   await saveAuth();
   state='connecting';info='Masukkan kode pairing di WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon.';
   return{code};
- }catch(e){info='Gagal meminta kode pairing dari WhatsApp Web.';throw e}
+ }catch(e){
+  const reason=String(e?.message||e||'Kesalahan tidak diketahui').replace(/\s+/g,' ').slice(0,180);
+  info=`Gagal meminta kode pairing: ${reason}`;
+  throw e;
+ }
 };
 
 exports.sendSticker=async(to,buffer)=>{
