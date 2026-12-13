@@ -13,3 +13,7 @@ module.exports={
  del:id=>q('delete from history where id=$1',[id]),
  clear:()=>q('delete from history')};
 module.exports.set=(k,v)=>q('insert into settings(k,v) values($1,$2) on conflict(k) do update set v=excluded.v',[k,v]);
+module.exports.getStickerSettings=async userId=>(await q('select settings from sticker_settings where user_id=$1',[userId]))[0]?.settings;
+module.exports.setStickerSettings=(userId,settings)=>q(
+ 'insert into sticker_settings(user_id,settings) values($1,$2::jsonb) on conflict(user_id) do update set settings=excluded.settings,updated_at=now()',
+ [userId,JSON.stringify(settings)]);

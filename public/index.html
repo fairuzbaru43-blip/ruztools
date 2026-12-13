@@ -22,14 +22,14 @@
 <label>Ukuran maks <input type="range" id="size" min="24" max="200" value="120"></label>
 <div class="row2"><label>Teks <input type="color" id="fg" value="#111111"></label><label>Latar <input type="color" id="bg" value="#ffffff"></label><label class="chk"><input type="checkbox" id="tr" checked> Transparan</label></div>
 <label>Rata <select id="al"><option value="center">Tengah</option><option value="left">Kiri</option><option value="right">Kanan</option></select></label>
-<div class="btns"><button class="btn" id="rst">Reset</button><button class="btn" id="prv">Preview</button><button class="btn coral" id="sendT">Kirim ke WhatsApp</button></div></div></div></div>
+<div class="btns"><button class="btn" id="rst">Reset</button><button class="btn" id="downloadT">Ekspor WEBP</button><button class="btn coral" id="sendT">Kirim ke WhatsApp</button></div></div></div></div>
 
 <div class="pane" id="p-media" hidden>
 <div id="drop" class="drop" tabindex="0"><b>Seret &amp; lepas di sini, atau pilih file</b><small>PNG, JPG, WEBP, GIF, MP4, WEBM · maks 20 MB</small><input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.gif,.mp4,.webm" hidden></div>
 <div id="mprev" hidden><div class="grid"><canvas id="mcv" width="512" height="512"></canvas><video id="vid" controls muted playsinline hidden></video>
 <div class="ctl" id="edit" hidden><label>Zoom <input type="range" id="zm" min="50" max="300" value="100"></label><label>Geser X <input type="range" id="px" min="-100" max="100" value="0"></label><label>Geser Y <input type="range" id="py" min="-100" max="100" value="0"></label></div>
 <div class="ctl" id="vedit" hidden><label>Mulai dari detik <input type="number" id="st" min="0" value="0"></label><small>Durasi dipotong maks. 10 detik.</small></div></div>
-<div class="btns"><button class="btn" id="del">Hapus</button><button class="btn" id="edb">Edit</button><button class="btn coral" id="sendM">Kirim</button></div>
+<div class="btns"><button class="btn" id="del">Hapus</button><button class="btn" id="edb">Edit</button><button class="btn" id="downloadM">Ekspor WEBP</button><button class="btn coral" id="sendM">Kirim</button></div>
 <progress id="prog" max="100" value="0" hidden></progress></div></div>
 
 <div class="pane" id="p-channel" hidden>
@@ -38,6 +38,42 @@
 <div id="aprev" hidden><audio id="aud" controls></audio><button class="btn" id="adel">Hapus</button></div>
 <label class="chk"><input type="checkbox" id="vn"> Kirim sebagai voice note</label>
 <button class="btn coral" id="sendC">Kirim ke Saluran</button></div>
+</section>
+
+<section class="card" id="stickerIdentity">
+<h2>IDENTITAS &amp; WATERMARK STIKER</h2>
+<div class="identity-grid">
+<div class="ctl">
+<h3>Identitas dan atribusi paket</h3>
+<label>Nama paket stiker<input id="stickerName" maxlength="64" placeholder="Nama paket"></label>
+<label>Nama publisher / creator<input id="creatorName" maxlength="64" placeholder="Nama pembuat"></label>
+<label>Teks tanda tangan<input id="signatureText" maxlength="60" placeholder="DON'T CHANGE WM!"></label>
+<label>Teks hak cipta<input id="copyrightText" maxlength="120" placeholder="© Nama"></label>
+<label>Informasi atribusi<textarea id="attribution" maxlength="250" rows="2" placeholder="Keterangan atribusi"></textarea></label>
+<label>Identitas paket<input id="packId" maxlength="64" placeholder="Identitas internal paket"></label>
+<label>Emoji khusus<input id="customEmoji" maxlength="20" placeholder="୨ৎ ✨"></label>
+<label class="chk"><input type="checkbox" id="signatureOnSend" checked> Tambahkan tanda kepemilikan otomatis saat mengirim</label>
+<p class="hint">Identitas disertakan pada metadata stiker saat dikirim. WhatsApp mungkin tidak menampilkannya untuk stiker satuan.</p>
+</div>
+<div class="ctl">
+<h3>Editor watermark</h3>
+<label>Teks watermark<input id="watermarkText" maxlength="100" placeholder="Teks watermark"></label>
+<label>Preset<select id="stickerPreset"><option value="minimalist">Minimalist</option><option value="aesthetic">Aesthetic</option><option value="cute">Cute</option><option value="elegant">Elegant</option><option value="dark">Dark</option><option value="custom">Custom</option></select></label>
+<label>Nama preset sendiri<input id="customPresetName" maxlength="32" placeholder="Nama preset baru"></label>
+<button class="btn" id="savePreset" type="button">Simpan preset</button>
+<label class="chk"><input type="checkbox" id="watermarkEnabled"> Aktifkan watermark</label>
+<label>Ukuran font <input type="range" id="watermarkSize" min="10" max="64" value="22"></label>
+<label>Jenis font<select id="watermarkFont"><option>Arial</option><option>Georgia</option><option>Courier New</option><option>Impact</option><option>Comic Sans MS</option></select></label>
+<div class="row2"><label>Warna teks <input type="color" id="watermarkColor" value="#ffffff"></label><label>Ketebalan<select id="watermarkBold"><option value="false">Normal</option><option value="true">Tebal</option></select></label></div>
+<label>Transparansi <input type="range" id="watermarkOpacity" min="0" max="100" value="75"></label>
+<label>Posisi<select id="watermarkPosition"><option value="top-left">Top Left</option><option value="top-right">Top Right</option><option value="bottom-left">Bottom Left</option><option value="bottom-right">Bottom Right</option><option value="center">Center</option><option value="custom">Custom Position</option></select></label>
+<div class="row2" id="customPosition" hidden><label>Posisi X (%) <input type="range" id="watermarkX" min="0" max="100" value="50"></label><label>Posisi Y (%) <input type="range" id="watermarkY" min="0" max="100" value="50"></label></div>
+<canvas id="watermarkPreview" width="512" height="512" aria-label="Preview watermark"></canvas>
+<p class="hint">Preview baris info detail stiker:</p>
+<div id="stickerMetadataPreview" class="sticker-meta-preview" aria-live="polite"></div>
+<button class="btn dark" id="saveStickerSettings" type="button">Simpan pengaturan</button>
+</div>
+</div>
 </section>
 
 <section class="card"><div class="row between"><h2>RIWAYAT KIRIM</h2><div class="row"><select id="flt"><option value="">Semua</option><option value="text">Teks</option><option value="media">Media</option><option value="channel">Saluran</option></select><button class="btn" id="clr">Hapus semua</button></div></div>
