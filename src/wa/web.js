@@ -1,5 +1,10 @@
-const fs=require('fs/promises'),path=require('path');
-const authDir=path.resolve(__dirname,'../../data/wa-auth');
+const fs=require('fs/promises'),os=require('os'),path=require('path');
+function resolveAuthDir(env=process.env){
+ if(env.WA_AUTH_DIR)return path.resolve(env.WA_AUTH_DIR);
+ if(env.VERCEL)return path.join(os.tmpdir(),'ruztools-wa-auth');
+ return path.resolve(__dirname,'../../data/wa-auth');
+}
+const authDir=resolveAuthDir();
 let baileysPromise,socket,startPromise,reconnectTimer,saveAuth,registered=false,loggedOut=false;
 let state='disconnected',info='Belum terhubung. Simpan nomor bot lalu minta kode pairing.';
 
@@ -11,6 +16,7 @@ async function connect(){
  if(startPromise)return startPromise;
  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
  startPromise=(async()=>{
+  await fs.mkdir(authDir,{recursive:true});
   const lib=await baileys(),auth=await lib.useMultiFileAuthState(authDir);
   saveAuth=auth.saveCreds;
   registered=auth.state.creds.registered;
@@ -20,7 +26,7 @@ async function connect(){
    registered=creds.registered;
    auth.saveCreds().catch(e=>{
    console.error('Gagal menyimpan sesi WhatsApp:',e);
-   info='Gagal menyimpan sesi WhatsApp. Periksa izin folder data/wa-auth.';
+   info='Gagal menyimpan sesi WhatsApp. Periksa WA_AUTH_DIR dan izin tulis.';
    });
   });
   client.ev.on('connection.update',update=>{
@@ -58,6 +64,7 @@ exports.status=async()=>{
  }
  return snapshot();
 };
+exports.resolveAuthDir=resolveAuthDir;
 
 exports.pairing=async number=>{
  if(!/^[1-9]\d{7,14}$/.test(String(number||'')))throw httpError('Nomor bot tidak valid. Gunakan format internasional tanpa + atau spasi.',400);
